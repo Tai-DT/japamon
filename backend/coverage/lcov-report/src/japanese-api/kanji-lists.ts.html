@@ -1,0 +1,553 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/japanese-api/kanji-lists.ts</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/japanese-api</a> kanji-lists.ts</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>0/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>0/0</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>0/0</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>0/1</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/**
+ * Comprehensive Kanji Lists for JLPT N5
+ * ~100-120 kanji cơ bản nhất
+ */
+&nbsp;
+export interface KanjiData {
+  character: string;
+  meaning: string;
+  meaningVi: string;
+  onYomi?: string;
+  kunYomi?: string;
+  strokeCount: number;
+  grade?: number;
+  examples?: string[];
+}
+&nbsp;
+export const <span class="cstat-no" title="statement not covered" >N5_KANJI_LIST: KanjiData[] = [</span>
+  // Numbers &amp; Basic
+  { character: '一', meaning: 'one', meaningVi: 'một', onYomi: 'イチ, イツ', kunYomi: 'ひと', strokeCount: 1, grade: 1, examples: ['一つ', '一人', '一日'] },
+  { character: '二', meaning: 'two', meaningVi: 'hai', onYomi: 'ニ', kunYomi: 'ふた', strokeCount: 2, grade: 1, examples: ['二つ', '二人', '二月'] },
+  { character: '三', meaning: 'three', meaningVi: 'ba', onYomi: 'サン', kunYomi: 'みっ', strokeCount: 3, grade: 1, examples: ['三つ', '三人', '三月'] },
+  { character: '四', meaning: 'four', meaningVi: 'bốn', onYomi: 'シ', kunYomi: 'よん, よっ', strokeCount: 5, grade: 1, examples: ['四つ', '四人', '四月'] },
+  { character: '五', meaning: 'five', meaningVi: 'năm', onYomi: 'ゴ', kunYomi: 'いつ', strokeCount: 4, grade: 1, examples: ['五つ', '五人', '五月'] },
+  { character: '六', meaning: 'six', meaningVi: 'sáu', onYomi: 'ロク', kunYomi: 'むっ, むい', strokeCount: 4, grade: 1, examples: ['六つ', '六人', '六月'] },
+  { character: '七', meaning: 'seven', meaningVi: 'bảy', onYomi: 'シチ', kunYomi: 'なな, なっ', strokeCount: 2, grade: 1, examples: ['七つ', '七人', '七月'] },
+  { character: '八', meaning: 'eight', meaningVi: 'tám', onYomi: 'ハチ', kunYomi: 'やっ, や', strokeCount: 2, grade: 1, examples: ['八つ', '八人', '八月'] },
+  { character: '九', meaning: 'nine', meaningVi: 'chín', onYomi: 'キュウ, ク', kunYomi: 'ここの', strokeCount: 2, grade: 1, examples: ['九つ', '九人', '九月'] },
+  { character: '十', meaning: 'ten', meaningVi: 'mười', onYomi: 'ジュウ, ジッ', kunYomi: 'とお', strokeCount: 2, grade: 1, examples: ['十', '十日', '十月'] },
+  { character: '百', meaning: 'hundred', meaningVi: 'trăm', onYomi: 'ヒャク', strokeCount: 6, grade: 1, examples: ['百', '三百', '百円'] },
+  { character: '千', meaning: 'thousand', meaningVi: 'nghìn', onYomi: 'セン', kunYomi: 'ち', strokeCount: 3, grade: 1, examples: ['千', '三千', '千円'] },
+  { character: '万', meaning: 'ten thousand', meaningVi: 'vạn', onYomi: 'マン, バン', strokeCount: 3, grade: 2, examples: ['一万', '百万', '万円'] },
+&nbsp;
+  // Time &amp; Calendar
+  { character: '日', meaning: 'day, sun', meaningVi: 'ngày, mặt trời', onYomi: 'ニチ, ジツ', kunYomi: 'ひ, か', strokeCount: 4, grade: 1, examples: ['日', '今日', '日本'] },
+  { character: '月', meaning: 'month, moon', meaningVi: 'tháng, mặt trăng', onYomi: 'ゲツ, ガツ', kunYomi: 'つき', strokeCount: 4, grade: 1, examples: ['月', '一月', '月曜日'] },
+  { character: '火', meaning: 'fire', meaningVi: 'lửa', onYomi: 'カ', kunYomi: 'ひ', strokeCount: 4, grade: 1, examples: ['火', '火曜日', '火事'] },
+  { character: '水', meaning: 'water', meaningVi: 'nước', onYomi: 'スイ', kunYomi: 'みず', strokeCount: 4, grade: 1, examples: ['水', '水曜日', '水着'] },
+  { character: '木', meaning: 'tree, wood', meaningVi: 'cây, gỗ', onYomi: 'ボク, モク', kunYomi: 'き, こ', strokeCount: 4, grade: 1, examples: ['木', '木曜日', '木造'] },
+  { character: '金', meaning: 'gold, money', meaningVi: 'vàng, tiền', onYomi: 'キン, コン', kunYomi: 'かね', strokeCount: 8, grade: 1, examples: ['金', '金曜日', 'お金'] },
+  { character: '土', meaning: 'earth, soil', meaningVi: 'đất', onYomi: 'ド, ト', kunYomi: 'つち', strokeCount: 3, grade: 1, examples: ['土', '土曜日', '土地'] },
+  { character: '年', meaning: 'year', meaningVi: 'năm', onYomi: 'ネン', kunYomi: 'とし', strokeCount: 6, grade: 1, examples: ['年', '今年', '来年'] },
+  { character: '時', meaning: 'time, hour', meaningVi: 'thời gian, giờ', onYomi: 'ジ', kunYomi: 'とき', strokeCount: 10, grade: 2, examples: ['時', '時間', '今時'] },
+  { character: '分', meaning: 'minute, part', meaningVi: 'phút, phần', onYomi: 'ブン, フン', kunYomi: 'わ', strokeCount: 4, grade: 2, examples: ['分', '五分', '分かる'] },
+  { character: '今', meaning: 'now', meaningVi: 'bây giờ', onYomi: 'コン, キン', kunYomi: 'いま', strokeCount: 4, grade: 2, examples: ['今', '今日', '今週'] },
+  { character: '先', meaning: 'previous, ahead', meaningVi: 'trước, phía trước', onYomi: 'セン', kunYomi: 'さき', strokeCount: 6, grade: 1, examples: ['先', '先週', '先生'] },
+  { character: '来', meaning: 'come, next', meaningVi: 'đến, tiếp theo', onYomi: 'ライ', kunYomi: 'く', strokeCount: 7, grade: 2, examples: ['来る', '来週', '来年'] },
+&nbsp;
+  // People &amp; Family
+  { character: '人', meaning: 'person', meaningVi: 'người', onYomi: 'ジン, ニン', kunYomi: 'ひと', strokeCount: 2, grade: 1, examples: ['人', '日本人', '一人'] },
+  { character: '男', meaning: 'man, male', meaningVi: 'nam, đàn ông', onYomi: 'ダン, ナン', kunYomi: 'おとこ', strokeCount: 7, grade: 1, examples: ['男', '男の人', '男性'] },
+  { character: '女', meaning: 'woman, female', meaningVi: 'nữ, phụ nữ', onYomi: 'ジョ, ニョ', kunYomi: 'おんな', strokeCount: 3, grade: 1, examples: ['女', '女の人', '女性'] },
+  { character: '子', meaning: 'child', meaningVi: 'con, trẻ em', onYomi: 'シ, ス', kunYomi: 'こ', strokeCount: 3, grade: 1, examples: ['子', '子供', '女子'] },
+  { character: '父', meaning: 'father', meaningVi: 'cha', onYomi: 'フ', kunYomi: 'ちち', strokeCount: 4, grade: 2, examples: ['父', 'お父さん', '父親'] },
+  { character: '母', meaning: 'mother', meaningVi: 'mẹ', onYomi: 'ボ', kunYomi: 'はは', strokeCount: 5, grade: 2, examples: ['母', 'お母さん', '母親'] },
+  { character: '友', meaning: 'friend', meaningVi: 'bạn', onYomi: 'ユウ', kunYomi: 'とも', strokeCount: 4, grade: 2, examples: ['友達', '友人', '親友'] },
+  { character: '学', meaning: 'study, learn', meaningVi: 'học', onYomi: 'ガク', kunYomi: 'まな', strokeCount: 8, grade: 1, examples: ['学ぶ', '学校', '学生'] },
+  { character: '生', meaning: 'life, birth', meaningVi: 'sống, sinh', onYomi: 'セイ, ショウ', kunYomi: 'い, なま', strokeCount: 5, grade: 1, examples: ['生まれる', '学生', '生活'] },
+  { character: '先', meaning: 'previous, ahead', meaningVi: 'trước, phía trước', onYomi: 'セン', kunYomi: 'さき', strokeCount: 6, grade: 1, examples: ['先', '先週', '先生'] },
+&nbsp;
+  // Body &amp; Health
+  { character: '目', meaning: 'eye', meaningVi: 'mắt', onYomi: 'モク, ボク', kunYomi: 'め', strokeCount: 5, grade: 1, examples: ['目', '目玉', '目的'] },
+  { character: '耳', meaning: 'ear', meaningVi: 'tai', onYomi: 'ジ', kunYomi: 'みみ', strokeCount: 6, grade: 1, examples: ['耳', '耳元', '聞く'] },
+  { character: '口', meaning: 'mouth', meaningVi: 'miệng', onYomi: 'コウ, ク', kunYomi: 'くち', strokeCount: 3, grade: 1, examples: ['口', '入口', '出口'] },
+  { character: '手', meaning: 'hand', meaningVi: 'tay', onYomi: 'シュ', kunYomi: 'て', strokeCount: 4, grade: 1, examples: ['手', '手紙', '下手'] },
+  { character: '足', meaning: 'foot, leg', meaningVi: 'chân', onYomi: 'ソク', kunYomi: 'あし, た', strokeCount: 7, grade: 1, examples: ['足', '足元', '足りる'] },
+  { character: '体', meaning: 'body', meaningVi: 'cơ thể', onYomi: 'タイ, テイ', kunYomi: 'からだ', strokeCount: 7, grade: 2, examples: ['体', '身体', '体育'] },
+  { character: '気', meaning: 'spirit, energy', meaningVi: 'khí, năng lượng', onYomi: 'キ, ケ', kunYomi: 'き', strokeCount: 6, grade: 1, examples: ['気', '元気', '天気'] },
+&nbsp;
+  // Nature &amp; Environment
+  { character: '山', meaning: 'mountain', meaningVi: 'núi', onYomi: 'サン, ザン', kunYomi: 'やま', strokeCount: 3, grade: 1, examples: ['山', '火山', '山田'] },
+  { character: '川', meaning: 'river', meaningVi: 'sông', onYomi: 'セン', kunYomi: 'かわ', strokeCount: 3, grade: 1, examples: ['川', '山川', '小川'] },
+  { character: '田', meaning: 'rice field', meaningVi: 'ruộng lúa', onYomi: 'デン', kunYomi: 'た', strokeCount: 5, grade: 1, examples: ['田', '田舎', '水田'] },
+  { character: '花', meaning: 'flower', meaningVi: 'hoa', onYomi: 'カ', kunYomi: 'はな', strokeCount: 7, grade: 1, examples: ['花', '花見', '花火'] },
+  { character: '草', meaning: 'grass', meaningVi: 'cỏ', onYomi: 'ソウ', kunYomi: 'くさ', strokeCount: 9, grade: 1, examples: ['草', '雑草', '草花'] },
+  { character: '空', meaning: 'sky, empty', meaningVi: 'bầu trời, trống', onYomi: 'クウ', kunYomi: 'そら, あ', strokeCount: 8, grade: 1, examples: ['空', '空気', '空く'] },
+  { character: '天', meaning: 'heaven, sky', meaningVi: 'thiên đường, trời', onYomi: 'テン', kunYomi: 'あま', strokeCount: 4, grade: 1, examples: ['天', '天気', '天国'] },
+  { character: '雨', meaning: 'rain', meaningVi: 'mưa', onYomi: 'ウ', kunYomi: 'あめ, あま', strokeCount: 8, grade: 1, examples: ['雨', '雨天', '大雨'] },
+  { character: '雪', meaning: 'snow', meaningVi: 'tuyết', onYomi: 'セツ', kunYomi: 'ゆき', strokeCount: 11, grade: 2, examples: ['雪', '雪国', '大雪'] },
+&nbsp;
+  // Food &amp; Drink
+  { character: '米', meaning: 'rice', meaningVi: 'gạo', onYomi: 'ベイ, マイ', kunYomi: 'こめ', strokeCount: 6, grade: 2, examples: ['米', '米国', '白米'] },
+  { character: '魚', meaning: 'fish', meaningVi: 'cá', onYomi: 'ギョ', kunYomi: 'さかな, うお', strokeCount: 11, grade: 2, examples: ['魚', '魚屋', '金魚'] },
+  { character: '肉', meaning: 'meat', meaningVi: 'thịt', onYomi: 'ニク', kunYomi: 'しし', strokeCount: 6, grade: 2, examples: ['肉', '牛肉', '肉屋'] },
+  { character: '茶', meaning: 'tea', meaningVi: 'trà', onYomi: 'チャ, サ', kunYomi: 'ちゃ', strokeCount: 9, grade: 2, examples: ['茶', 'お茶', '茶色'] },
+  { character: '酒', meaning: 'alcohol, sake', meaningVi: 'rượu', onYomi: 'シュ', kunYomi: 'さけ', strokeCount: 10, grade: 3, examples: ['酒', 'お酒', '日本酒'] },
+&nbsp;
+  // Places &amp; Buildings
+  { character: '家', meaning: 'house, home', meaningVi: 'nhà', onYomi: 'カ, ケ', kunYomi: 'いえ, や', strokeCount: 10, grade: 2, examples: ['家', '家族', '家事'] },
+  { character: '店', meaning: 'shop, store', meaningVi: 'cửa hàng', onYomi: 'テン', kunYomi: 'みせ', strokeCount: 8, grade: 2, examples: ['店', '店員', '本店'] },
+  { character: '校', meaning: 'school', meaningVi: 'trường học', onYomi: 'コウ', kunYomi: 'こう', strokeCount: 10, grade: 1, examples: ['学校', '校長', '校舎'] },
+  { character: '駅', meaning: 'station', meaningVi: 'ga', onYomi: 'エキ', kunYomi: 'えき', strokeCount: 14, grade: 3, examples: ['駅', '駅前', '新駅'] },
+  { character: '国', meaning: 'country', meaningVi: 'quốc gia', onYomi: 'コク', kunYomi: 'くに', strokeCount: 8, grade: 2, examples: ['国', '中国', '外国'] },
+  { character: '本', meaning: 'book, origin', meaningVi: 'sách, gốc', onYomi: 'ホン', kunYomi: 'もと', strokeCount: 5, grade: 1, examples: ['本', '日本', '本屋'] },
+  { character: '語', meaning: 'language, word', meaningVi: 'ngôn ngữ, từ', onYomi: 'ゴ', kunYomi: 'かた', strokeCount: 14, grade: 2, examples: ['語', '日本語', '英語'] },
+&nbsp;
+  // Actions &amp; Verbs
+  { character: '行', meaning: 'go', meaningVi: 'đi', onYomi: 'コウ, ギョウ', kunYomi: 'い, ゆ, おこな', strokeCount: 6, grade: 2, examples: ['行く', '銀行', '行う'] },
+  { character: '来', meaning: 'come', meaningVi: 'đến', onYomi: 'ライ', kunYomi: 'く', strokeCount: 7, grade: 2, examples: ['来る', '来週', '来年'] },
+  { character: '見', meaning: 'see, look', meaningVi: 'nhìn, xem', onYomi: 'ケン', kunYomi: 'み', strokeCount: 7, grade: 1, examples: ['見る', '見学', '見本'] },
+  { character: '聞', meaning: 'hear, listen', meaningVi: 'nghe', onYomi: 'ブン, モン', kunYomi: 'き', strokeCount: 14, grade: 2, examples: ['聞く', '新聞', '聞こえる'] },
+  { character: '話', meaning: 'speak, talk', meaningVi: 'nói, nói chuyện', onYomi: 'ワ', kunYomi: 'はな', strokeCount: 13, grade: 2, examples: ['話す', '会話', '電話'] },
+  { character: '読', meaning: 'read', meaningVi: 'đọc', onYomi: 'ドク, トク, トウ', kunYomi: 'よ', strokeCount: 14, grade: 2, examples: ['読む', '読書', '読者'] },
+  { character: '書', meaning: 'write', meaningVi: 'viết', onYomi: 'ショ', kunYomi: 'か', strokeCount: 10, grade: 2, examples: ['書く', '手紙', '書店'] },
+  { character: '食', meaning: 'eat, food', meaningVi: 'ăn, thức ăn', onYomi: 'ショク, ジキ', kunYomi: 'た, く', strokeCount: 9, grade: 2, examples: ['食べる', '食事', '食堂'] },
+  { character: '飲', meaning: 'drink', meaningVi: 'uống', onYomi: 'イン', kunYomi: 'の', strokeCount: 12, grade: 3, examples: ['飲む', '飲み物', '飲酒'] },
+  { character: '買', meaning: 'buy', meaningVi: 'mua', onYomi: 'バイ', kunYomi: 'か', strokeCount: 12, grade: 2, examples: ['買う', '買い物', '売買'] },
+  { character: '売', meaning: 'sell', meaningVi: 'bán', onYomi: 'バイ', kunYomi: 'う', strokeCount: 7, grade: 2, examples: ['売る', '売店', '売買'] },
+  { character: '会', meaning: 'meet, meeting', meaningVi: 'gặp, cuộc họp', onYomi: 'カイ, エ', kunYomi: 'あ', strokeCount: 6, grade: 2, examples: ['会う', '会話', '会議'] },
+  { character: '出', meaning: 'go out, exit', meaningVi: 'ra, xuất', onYomi: 'シュツ, スイ', kunYomi: 'で, だ', strokeCount: 5, grade: 1, examples: ['出る', '出口', '出発'] },
+  { character: '入', meaning: 'enter, put in', meaningVi: 'vào, nhập', onYomi: 'ニュウ', kunYomi: 'い, はい', strokeCount: 2, grade: 1, examples: ['入る', '入口', '入学'] },
+  { character: '立', meaning: 'stand', meaningVi: 'đứng', onYomi: 'リツ, リュウ', kunYomi: 'た', strokeCount: 5, grade: 1, examples: ['立つ', '立場', '独立'] },
+  { character: '休', meaning: 'rest, holiday', meaningVi: 'nghỉ', onYomi: 'キュウ', kunYomi: 'やす', strokeCount: 6, grade: 1, examples: ['休む', '休日', '休憩'] },
+  { character: '働', meaning: 'work', meaningVi: 'làm việc', onYomi: 'ドウ', kunYomi: 'はたら', strokeCount: 13, grade: 4, examples: ['働く', '労働', '働き'] },
+  { character: '帰', meaning: 'return, go back', meaningVi: 'về, quay lại', onYomi: 'キ', kunYomi: 'かえ', strokeCount: 10, grade: 2, examples: ['帰る', '帰国', '帰宅'] },
+  { character: '起', meaning: 'wake up, get up', meaningVi: 'thức dậy', onYomi: 'キ', kunYomi: 'お', strokeCount: 10, grade: 3, examples: ['起きる', '起床', '起こす'] },
+  { character: '寝', meaning: 'sleep, lie down', meaningVi: 'ngủ, nằm', onYomi: 'シン', kunYomi: 'ね', strokeCount: 12, grade: 3, examples: ['寝る', '寝室', '就寝'] },
+&nbsp;
+  // Adjectives &amp; Descriptions
+  { character: '大', meaning: 'big, large', meaningVi: 'lớn', onYomi: 'ダイ, タイ', kunYomi: 'おお', strokeCount: 3, grade: 1, examples: ['大きい', '大学', '大変'] },
+  { character: '小', meaning: 'small, little', meaningVi: 'nhỏ', onYomi: 'ショウ', kunYomi: 'ちい, こ', strokeCount: 3, grade: 1, examples: ['小さい', '小学校', '小川'] },
+  { character: '新', meaning: 'new', meaningVi: 'mới', onYomi: 'シン', kunYomi: 'あたら, あら', strokeCount: 13, grade: 2, examples: ['新しい', '新聞', '新年'] },
+  { character: '古', meaning: 'old', meaningVi: 'cũ', onYomi: 'コ', kunYomi: 'ふる', strokeCount: 5, grade: 2, examples: ['古い', '古代', '古本'] },
+  { character: '好', meaning: 'like, good', meaningVi: 'thích, tốt', onYomi: 'コウ', kunYomi: 'す, この', strokeCount: 6, grade: 4, examples: ['好き', '好意', '好む'] },
+  { character: '悪', meaning: 'bad, evil', meaningVi: 'xấu, ác', onYomi: 'アク, オ', kunYomi: 'わる', strokeCount: 11, grade: 3, examples: ['悪い', '悪化', '悪意'] },
+  { character: '高', meaning: 'high, expensive', meaningVi: 'cao, đắt', onYomi: 'コウ', kunYomi: 'たか', strokeCount: 10, grade: 2, examples: ['高い', '高校', '高さ'] },
+  { character: '低', meaning: 'low', meaningVi: 'thấp', onYomi: 'テイ', kunYomi: 'ひく', strokeCount: 7, grade: 4, examples: ['低い', '低価', '低地'] },
+  { character: '長', meaning: 'long, leader', meaningVi: 'dài, trưởng', onYomi: 'チョウ', kunYomi: 'なが', strokeCount: 8, grade: 2, examples: ['長い', '校長', '長さ'] },
+  { character: '短', meaning: 'short', meaningVi: 'ngắn', onYomi: 'タン', kunYomi: 'みじか', strokeCount: 12, grade: 3, examples: ['短い', '短所', '短時間'] },
+  { character: '多', meaning: 'many, much', meaningVi: 'nhiều', onYomi: 'タ', kunYomi: 'おお', strokeCount: 6, grade: 2, examples: ['多い', '多分', '多数'] },
+  { character: '少', meaning: 'few, little', meaningVi: 'ít', onYomi: 'ショウ', kunYomi: 'すく, すこ', strokeCount: 4, grade: 2, examples: ['少ない', '少数', '少し'] },
+  { character: '早', meaning: 'early, fast', meaningVi: 'sớm, nhanh', onYomi: 'ソウ, サッ', kunYomi: 'はや', strokeCount: 6, grade: 1, examples: ['早い', '早朝', '早速'] },
+  { character: '遅', meaning: 'late, slow', meaningVi: 'muộn, chậm', onYomi: 'チ', kunYomi: 'おそ', strokeCount: 12, grade: 3, examples: ['遅い', '遅刻', '遅れる'] },
+  { character: '白', meaning: 'white', meaningVi: 'trắng', onYomi: 'ハク, ビャク', kunYomi: 'しろ, しら', strokeCount: 5, grade: 1, examples: ['白い', '白米', '白色'] },
+  { character: '黒', meaning: 'black', meaningVi: 'đen', onYomi: 'コク', kunYomi: 'くろ', strokeCount: 11, grade: 2, examples: ['黒い', '黒板', '黒色'] },
+  { character: '赤', meaning: 'red', meaningVi: 'đỏ', onYomi: 'セキ, シャク', kunYomi: 'あか', strokeCount: 7, grade: 1, examples: ['赤い', '赤ちゃん', '赤色'] },
+  { character: '青', meaning: 'blue, green', meaningVi: 'xanh', onYomi: 'セイ, ショウ', kunYomi: 'あお', strokeCount: 8, grade: 1, examples: ['青い', '青年', '青色'] },
+&nbsp;
+  // Other Common Kanji
+  { character: '名', meaning: 'name', meaningVi: 'tên', onYomi: 'メイ, ミョウ', kunYomi: 'な', strokeCount: 6, grade: 1, examples: ['名前', '名字', '有名'] },
+  { character: '前', meaning: 'before, front', meaningVi: 'trước, phía trước', onYomi: 'ゼン', kunYomi: 'まえ', strokeCount: 9, grade: 2, examples: ['前', '前日', '前後'] },
+  { character: '後', meaning: 'after, behind', meaningVi: 'sau, phía sau', onYomi: 'ゴ, コウ', kunYomi: 'あと, うし, のち', strokeCount: 9, grade: 2, examples: ['後', '後ろ', '後日'] },
+  { character: '上', meaning: 'up, above', meaningVi: 'lên, trên', onYomi: 'ジョウ, ショウ', kunYomi: 'うえ, あ, のぼ', strokeCount: 3, grade: 1, examples: ['上', '上手', '上がる'] },
+  { character: '下', meaning: 'down, below', meaningVi: 'xuống, dưới', onYomi: 'カ, ゲ', kunYomi: 'した, しも, さ, くだ', strokeCount: 3, grade: 1, examples: ['下', '下手', '下がる'] },
+  { character: '中', meaning: 'middle, inside', meaningVi: 'giữa, trong', onYomi: 'チュウ', kunYomi: 'なか', strokeCount: 4, grade: 1, examples: ['中', '中国', '中間'] },
+  { character: '外', meaning: 'outside', meaningVi: 'ngoài', onYomi: 'ガイ, ゲ', kunYomi: 'そと, はず, ほか', strokeCount: 5, grade: 2, examples: ['外', '外国', '外出'] },
+  { character: '右', meaning: 'right', meaningVi: 'phải', onYomi: 'ウ, ユウ', kunYomi: 'みぎ', strokeCount: 5, grade: 1, examples: ['右', '右側', '左右'] },
+  { character: '左', meaning: 'left', meaningVi: 'trái', onYomi: 'サ, シャ', kunYomi: 'ひだり', strokeCount: 5, grade: 1, examples: ['左', '左側', '左右'] },
+  { character: '東', meaning: 'east', meaningVi: 'đông', onYomi: 'トウ', kunYomi: 'ひがし', strokeCount: 8, grade: 2, examples: ['東', '東京', '東部'] },
+  { character: '西', meaning: 'west', meaningVi: 'tây', onYomi: 'セイ, サイ', kunYomi: 'にし', strokeCount: 6, grade: 2, examples: ['西', '西側', '関西'] },
+  { character: '南', meaning: 'south', meaningVi: 'nam', onYomi: 'ナン, ナ', kunYomi: 'みなみ', strokeCount: 9, grade: 2, examples: ['南', '南側', '南国'] },
+  { character: '北', meaning: 'north', meaningVi: 'bắc', onYomi: 'ホク', kunYomi: 'きた', strokeCount: 5, grade: 2, examples: ['北', '北側', '北海道'] },
+  { character: '電', meaning: 'electricity', meaningVi: 'điện', onYomi: 'デン', kunYomi: 'でん', strokeCount: 13, grade: 2, examples: ['電車', '電気', '電話'] },
+  { character: '車', meaning: 'car, vehicle', meaningVi: 'xe', onYomi: 'シャ', kunYomi: 'くるま', strokeCount: 7, grade: 1, examples: ['車', '電車', '自動車'] },
+  { character: '道', meaning: 'road, way', meaningVi: 'đường, cách', onYomi: 'ドウ, トウ', kunYomi: 'みち', strokeCount: 12, grade: 2, examples: ['道', '道路', '道場'] },
+  { character: '門', meaning: 'gate', meaningVi: 'cổng', onYomi: 'モン', kunYomi: 'かど', strokeCount: 8, grade: 2, examples: ['門', '正門', '門前'] },
+];
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2025-12-03T02:44:03.021Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

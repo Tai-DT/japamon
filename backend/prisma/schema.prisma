@@ -1,0 +1,1792 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Game Stats
+  level     Int @default(1)
+  exp       Int @default(0)
+  gold      Int @default(0)
+  energy    Int @default(100)
+  maxEnergy Int @default(100) @map("max_energy")
+
+  // Premium/Subscription
+  isPremium        Boolean   @default(false) @map("is_premium")
+  premiumUntil     DateTime? @map("premium_until")
+  stripeCustomerId String?   @map("stripe_customer_id")
+
+  // VIP Subscription
+  isVip        Boolean   @default(false) @map("is_vip")
+  vipExpiresAt DateTime? @map("vip_expires_at")
+  vipPlan      String?   @map("vip_plan") // "monthly", "yearly", "lifetime"
+
+  // VIP & Battle Access
+  vipLevel         Int     @default(0) @map("vip_level") // 0=free, 1=vip
+  pkAccessUnlocked Boolean @default(false) @map("pk_access_unlocked")
+  freePkAttempts   Int     @default(3) @map("free_pk_attempts") // Số lần PK free còn lại
+  levelTestsPassed Int     @default(0) @map("level_tests_passed") // Số bài test đã pass
+
+  // Relationships
+  userJapamons           UserJapamon[]
+  studyProgress          StudyProgress[]
+  player1Battles         Battle[]                  @relation("Player1Battles")
+  player2Battles         Battle[]                  @relation("Player2Battles")
+  wonBattles             Battle[]                  @relation("WonBattles")
+  battleRooms            BattleRoom[]              @relation("RoomCreator")
+  teamMembers            TeamMember[]
+  levelTests             LevelTest[]
+  sentFriendRequests     Friendship[]              @relation("SenderFriendships")
+  receivedFriendRequests Friendship[]              @relation("ReceiverFriendships")
+  conversations          ConversationParticipant[]
+  sentMessages           Message[]
+  studyStreak            StudyStreak?
+  createdStudyRooms      StudyRoom[]               @relation("RoomCreator")
+  studyRoomParticipants  StudyRoomParticipant[]
+  studySessions          StudySession[]
+  challengerChallenges   VocabChallenge[]          @relation("ChallengerChallenges")
+  opponentChallenges     VocabChallenge[]          @relation("OpponentChallenges")
+  wonChallenges          VocabChallenge[]          @relation("WonChallenges")
+  studyGoals             StudyGoal[]
+  achievements           Achievement[]
+  dailyQuests            DailyQuest[]
+  reviewSessions         ReviewSession[]
+  studyReminders         StudyReminder[]
+  vocabCollections       VocabCollection[]
+  kanjiStudyProgress     KanjiStudyProgress[]
+  grammarStudyProgress   GrammarStudyProgress[]
+  jlptTests              JLPTTest[]
+  vipPayments            VipPayment[]
+
+  // New Relations for Mega Features
+  accountLimit             AccountLimit?
+  cultivation              UserCultivation?
+  dailyLogin               UserDailyLogin?
+  combo                    UserCombo?
+  ranking                  UserRanking?
+  referralCode             UserReferralCode?
+  referralsMade            Referral[]              @relation("ReferrerReferrals")
+  referredBy               Referral?               @relation("RefereeReferrals")
+  botHuntSessions          BotHuntSession[]
+  dungeonRuns              DungeonRun[]
+  gachaPulls               GachaPull[]
+  storyProgress            UserStoryProgress[]
+  tournamentParticipations TournamentParticipant[]
+  eventProgress            UserEventProgress[]
+  mysteryBoxes             UserMysteryBox[]
+  miniGameSessions         MiniGameSession[]
+  items                    UserItem[]
+
+  @@map("users")
+}
+
+model Japamon {
+  id               Int      @id @default(autoincrement())
+  name             String
+  element          String // Fire, Water, Grass, Electric
+  imageUrl         String   @map("image_url")
+  baseHp           Int      @map("base_hp")
+  baseAttack       Int      @map("base_attack")
+  evolutionLevel   Int      @map("evolution_level")
+  unlockTopic      String?  @map("unlock_topic") // Topic cần học để unlock
+  unlockVocabCount Int      @default(10) @map("unlock_vocab_count") // Số từ cần học
+  level            Int      @default(1) // Cấp độ của Japamon
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  userJapamons UserJapamon[]
+  battleRooms  BattleRoom[]
+
+  @@map("japamons")
+}
+
+model VocabCard {
+  id        Int      @id @default(autoincrement())
+  kanji     String?
+  kana      String
+  romaji    String
+  meaning   String
+  audioUrl  String?  @map("audio_url")
+  imageUrl  String?  @map("image_url") // URL hình ảnh minh họa từ vựng
+  jlptLevel String   @map("jlpt_level") // N5, N4, N3, N2, N1
+  topic     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  studyProgress   StudyProgress[]
+  battleMoves     BattleMove[]
+  studySessions   StudySession[]
+  vocabChallenges VocabChallenge[]
+  collectionItems VocabCollectionItem[]
+  kanjiRelations  VocabKanjiRelation[]
+
+  @@index([topic])
+  @@index([jlptLevel])
+  @@map("vocab_cards")
+}
+
+model Kanji {
+  id          Int      @id @default(autoincrement())
+  character   String   @unique // Kanji character (e.g., "日")
+  meaning     String // English meaning
+  meaningVi   String?  @map("meaning_vi") // Vietnamese meaning
+  onYomi      String?  @map("on_yomi") // On-reading (音読み) - e.g., "ニチ, ジツ"
+  kunYomi     String?  @map("kun_yomi") // Kun-reading (訓読み) - e.g., "ひ, か"
+  strokeCount Int      @map("stroke_count") // Số nét
+  jlptLevel   String   @map("jlpt_level") // N5, N4, N3, N2, N1
+  grade       Int? // Kyōiku grade (1-6)
+  frequency   Int? // Tần suất sử dụng
+  imageUrl    String?  @map("image_url") // URL hình ảnh minh họa kanji
+  strokeOrder String?  @map("stroke_order") // JSON array of stroke order data
+  radicals    String? // JSON array of radical components
+  examples    String? // JSON array of example words/phrases
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  vocabRelations VocabKanjiRelation[]
+  studyProgress  KanjiStudyProgress[]
+
+  @@index([jlptLevel])
+  @@index([grade])
+  @@map("kanji")
+}
+
+model VocabKanjiRelation {
+  id          Int      @id @default(autoincrement())
+  vocabCardId Int      @map("vocab_card_id")
+  kanjiId     Int      @map("kanji_id")
+  position    Int? // Vị trí của kanji trong từ (0-based)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  vocabCard VocabCard @relation(fields: [vocabCardId], references: [id], onDelete: Cascade)
+  kanji     Kanji     @relation(fields: [kanjiId], references: [id], onDelete: Cascade)
+
+  @@unique([vocabCardId, kanjiId])
+  @@index([vocabCardId])
+  @@index([kanjiId])
+  @@map("vocab_kanji_relations")
+}
+
+model KanjiStudyProgress {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  kanjiId        Int      @map("kanji_id")
+  masteryScore   Int      @default(0) @map("mastery_score") // 0-100
+  nextReviewDate DateTime @map("next_review_date")
+  reviewCount    Int      @default(0) @map("review_count")
+  correctCount   Int      @default(0) @map("correct_count")
+  incorrectCount Int      @default(0) @map("incorrect_count")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kanji Kanji @relation(fields: [kanjiId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kanjiId])
+  @@map("kanji_study_progress")
+}
+
+model Grammar {
+  id            Int      @id @default(autoincrement())
+  structure     String // Cấu trúc ngữ pháp (e.g., "〜は〜です")
+  meaning       String // English meaning
+  meaningVi     String?  @map("meaning_vi") // Vietnamese meaning
+  explanation   String? // Giải thích chi tiết
+  explanationVi String?  @map("explanation_vi") // Giải thích bằng tiếng Việt
+  jlptLevel     String   @map("jlpt_level") // N5, N4, N3, N2, N1
+  category      String? // Category (e.g., "Particles", "Verb Forms", "Adjectives")
+  usage         String? // Cách sử dụng
+  usageVi       String?  @map("usage_vi") // Cách sử dụng bằng tiếng Việt
+  examples      String // JSON array of example sentences [{japanese, romaji, meaning, meaningVi}]
+  notes         String? // Ghi chú thêm
+  notesVi       String?  @map("notes_vi") // Ghi chú bằng tiếng Việt
+  imageUrl      String?  @map("image_url") // URL hình ảnh minh họa (optional)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  studyProgress GrammarStudyProgress[]
+
+  @@index([jlptLevel])
+  @@index([category])
+  @@map("grammar")
+}
+
+model GrammarStudyProgress {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  grammarId      Int      @map("grammar_id")
+  masteryScore   Int      @default(0) @map("mastery_score") // 0-100
+  nextReviewDate DateTime @map("next_review_date")
+  reviewCount    Int      @default(0) @map("review_count")
+  correctCount   Int      @default(0) @map("correct_count")
+  incorrectCount Int      @default(0) @map("incorrect_count")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grammar Grammar @relation(fields: [grammarId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, grammarId])
+  @@map("grammar_study_progress")
+}
+
+model UserJapamon {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  japamonId    Int      @map("japamon_id")
+  currentLevel Int      @default(1) @map("current_level")
+  currentExp   Int      @default(0) @map("current_exp")
+  friendship   Int      @default(0)
+  isActive     Boolean  @default(false) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  japamon        Japamon  @relation(fields: [japamonId], references: [id], onDelete: Cascade)
+  player1Battles Battle[] @relation("Player1Japamons")
+  player2Battles Battle[] @relation("Player2Japamons")
+
+  @@unique([userId, japamonId])
+  @@map("user_japamons")
+}
+
+model StudyProgress {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  vocabCardId    Int      @map("vocab_card_id")
+  masteryScore   Int      @default(0) @map("mastery_score") // 0-100
+  nextReviewDate DateTime @map("next_review_date")
+  reviewCount    Int      @default(0) @map("review_count")
+  correctCount   Int      @default(0) @map("correct_count")
+  incorrectCount Int      @default(0) @map("incorrect_count")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabCard VocabCard @relation(fields: [vocabCardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vocabCardId])
+  @@map("study_progress")
+}
+
+model Battle {
+  id               Int       @id @default(autoincrement())
+  player1Id        Int       @map("player1_id")
+  player2Id        Int?      @map("player2_id") // null for AI battles
+  player1JapamonId Int       @map("player1_japamon_id")
+  player2JapamonId Int?      @map("player2_japamon_id")
+  battleType       String    @default("vocab") @map("battle_type") // vocab, kanji, writing, grammar
+  environmentId    Int?      @map("environment_id") // Môi trường battle
+  status           String    @default("pending") // pending, active, completed, cancelled
+  winnerId         Int?      @map("winner_id")
+  turn             Int       @default(1)
+  currentPlayerId  Int?      @map("current_player_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  completedAt      DateTime? @map("completed_at")
+
+  // Relationships
+  player1        User               @relation("Player1Battles", fields: [player1Id], references: [id], onDelete: Cascade)
+  player2        User?              @relation("Player2Battles", fields: [player2Id], references: [id], onDelete: Cascade)
+  winner         User?              @relation("WonBattles", fields: [winnerId], references: [id])
+  player1Japamon UserJapamon        @relation("Player1Japamons", fields: [player1JapamonId], references: [id])
+  player2Japamon UserJapamon?       @relation("Player2Japamons", fields: [player2JapamonId], references: [id])
+  battleMoves    BattleMove[]
+  battleRoomId   Int?               @map("battle_room_id")
+  battleRoom     BattleRoom?        @relation(fields: [battleRoomId], references: [id])
+  environment    BattleEnvironment? @relation(fields: [environmentId], references: [id])
+
+  @@map("battles")
+}
+
+model BattleMove {
+  id           Int      @id @default(autoincrement())
+  battleId     Int      @map("battle_id")
+  playerId     Int      @map("player_id")
+  moveType     String   @map("move_type") // attack, defend, special
+  damage       Int      @default(0)
+  turnNumber   Int      @map("turn_number")
+  vocabCardId  Int?     @map("vocab_card_id") // Từ vựng được sử dụng
+  isCorrect    Boolean? @map("is_correct") // Đúng hay sai
+  responseTime Int?     @map("response_time") // Thời gian phản hồi (ms)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relationships
+  battle    Battle     @relation(fields: [battleId], references: [id], onDelete: Cascade)
+  vocabCard VocabCard? @relation(fields: [vocabCardId], references: [id])
+
+  @@map("battle_moves")
+}
+
+model BattleRoom {
+  id          Int       @id @default(autoincrement())
+  creatorId   Int       @map("creator_id")
+  japamonId   Int       @map("japamon_id")
+  roomCode    String    @unique @map("room_code")
+  battleType  String    @map("battle_type") // solo, team
+  maxPlayers  Int       @default(2) @map("max_players")
+  status      String    @default("waiting") // waiting, active, completed
+  level       Int       @default(1) // Cấp độ phòng
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  startedAt   DateTime? @map("started_at")
+  completedAt DateTime? @map("completed_at")
+
+  // Relationships
+  creator User     @relation("RoomCreator", fields: [creatorId], references: [id])
+  japamon Japamon  @relation(fields: [japamonId], references: [id])
+  teams   Team[]
+  battles Battle[]
+
+  @@map("battle_rooms")
+}
+
+model Team {
+  id           Int      @id @default(autoincrement())
+  battleRoomId Int      @map("battle_room_id")
+  teamNumber   Int      @map("team_number") // 1 or 2
+  score        Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relationships
+  battleRoom BattleRoom   @relation(fields: [battleRoomId], references: [id], onDelete: Cascade)
+  members    TeamMember[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id            Int      @id @default(autoincrement())
+  teamId        Int      @map("team_id")
+  userId        Int      @map("user_id")
+  userJapamonId Int      @map("user_japamon_id")
+  correctCount  Int      @default(0) @map("correct_count")
+  wrongCount    Int      @default(0) @map("wrong_count")
+  totalTime     Int      @default(0) @map("total_time") // Total response time
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  // Relationships
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@map("team_members")
+}
+
+model LevelTest {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @map("user_id")
+  level        Int // Cấp độ test
+  vocabCardIds String    @map("vocab_card_ids") // JSON array of card IDs
+  userAnswers  String    @map("user_answers") // JSON object {cardId: answer}
+  score        Int       @default(0) // 0-100
+  passed       Boolean   @default(false)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  completedAt  DateTime? @map("completed_at")
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("level_tests")
+}
+
+model AdminConfig {
+  id          Int      @id @default(autoincrement())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("admin_configs")
+}
+
+model Friendship {
+  id         Int      @id @default(autoincrement())
+  senderId   Int      @map("sender_id")
+  receiverId Int      @map("receiver_id")
+  status     String   @default("pending") // pending, accepted, rejected, blocked
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  sender   User @relation("SenderFriendships", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceiverFriendships", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([status])
+  @@map("friendships")
+}
+
+model Conversation {
+  id            Int       @id @default(autoincrement())
+  type          String    @default("direct") // direct, group
+  name          String? // For group conversations
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  lastMessageAt DateTime? @map("last_message_at")
+
+  // Relationships
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id             Int       @id @default(autoincrement())
+  conversationId Int       @map("conversation_id")
+  userId         Int       @map("user_id")
+  joinedAt       DateTime  @default(now()) @map("joined_at")
+  leftAt         DateTime? @map("left_at")
+  lastReadAt     DateTime? @map("last_read_at")
+
+  // Relationships
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+  @@index([conversationId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  conversationId Int      @map("conversation_id")
+  senderId       Int      @map("sender_id")
+  content        String
+  messageType    String   @default("text") @map("message_type") // text, image, system
+  isRead         Boolean  @default(false) @map("is_read")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt])
+  @@map("messages")
+}
+
+model StudyStreak {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @unique @map("user_id")
+  currentStreak Int       @default(0) @map("current_streak")
+  longestStreak Int       @default(0) @map("longest_streak")
+  lastStudyDate DateTime? @map("last_study_date")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("study_streaks")
+}
+
+model StudyRoom {
+  id        Int      @id @default(autoincrement())
+  creatorId Int      @map("creator_id")
+  name      String
+  topic     String? // Optional: focus on specific topic
+  jlptLevel String?  @map("jlpt_level") // Optional: focus on JLPT level
+  status    String   @default("active") @map("status") // active, completed
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  creator       User                   @relation("RoomCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  participants  StudyRoomParticipant[]
+  studySessions StudySession[]
+
+  @@index([creatorId])
+  @@index([status])
+  @@map("study_rooms")
+}
+
+model StudyRoomParticipant {
+  id           Int      @id @default(autoincrement())
+  studyRoomId  Int      @map("study_room_id")
+  userId       Int      @map("user_id")
+  cardsStudied Int      @default(0) @map("cards_studied")
+  correctCount Int      @default(0) @map("correct_count")
+  joinedAt     DateTime @default(now()) @map("joined_at")
+
+  studyRoom StudyRoom @relation(fields: [studyRoomId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([studyRoomId, userId])
+  @@index([studyRoomId])
+  @@index([userId])
+  @@map("study_room_participants")
+}
+
+model StudySession {
+  id           Int      @id @default(autoincrement())
+  studyRoomId  Int      @map("study_room_id")
+  userId       Int      @map("user_id")
+  vocabCardId  Int      @map("vocab_card_id")
+  isCorrect    Boolean  @map("is_correct")
+  responseTime Int      @map("response_time") // milliseconds
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  studyRoom StudyRoom @relation(fields: [studyRoomId], references: [id], onDelete: Cascade)
+  vocabCard VocabCard @relation(fields: [vocabCardId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([studyRoomId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("study_sessions")
+}
+
+model VocabChallenge {
+  id              Int       @id @default(autoincrement())
+  challengerId    Int       @map("challenger_id")
+  opponentId      Int       @map("opponent_id")
+  vocabCardId     Int       @map("vocab_card_id")
+  status          String    @default("pending") @map("status") // pending, accepted, completed, expired
+  challengerScore Int?      @map("challenger_score") // 0-100
+  opponentScore   Int?      @map("opponent_score")
+  challengerTime  Int?      @map("challenger_time") // milliseconds
+  opponentTime    Int?      @map("opponent_time")
+  winnerId        Int?      @map("winner_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  completedAt     DateTime? @map("completed_at")
+
+  challenger User      @relation("ChallengerChallenges", fields: [challengerId], references: [id], onDelete: Cascade)
+  opponent   User      @relation("OpponentChallenges", fields: [opponentId], references: [id], onDelete: Cascade)
+  vocabCard  VocabCard @relation(fields: [vocabCardId], references: [id], onDelete: Cascade)
+  winner     User?     @relation("WonChallenges", fields: [winnerId], references: [id], onDelete: SetNull)
+
+  @@index([challengerId])
+  @@index([opponentId])
+  @@index([status])
+  @@index([vocabCardId])
+  @@map("vocab_challenges")
+}
+
+model StudyGoal {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @map("user_id")
+  title        String
+  description  String?
+  targetCount  Int       @map("target_count") // Số từ cần học
+  currentCount Int       @default(0) @map("current_count")
+  deadline     DateTime?
+  status       String    @default("active") @map("status") // active, completed, failed
+  createdAt    DateTime  @default(now()) @map("created_at")
+  completedAt  DateTime? @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("study_goals")
+}
+
+model Achievement {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  type        String   @map("type") // "vocab_master", "streak_7", "challenge_winner", etc.
+  title       String
+  description String
+  unlockedAt  DateTime @default(now()) @map("unlocked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@index([userId])
+  @@index([type])
+  @@map("achievements")
+}
+
+model DailyQuest {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @map("user_id")
+  questType    String    @map("quest_type") // "study_cards", "streak", "quiz", "challenge"
+  targetValue  Int       @map("target_value")
+  currentValue Int       @default(0) @map("current_value")
+  rewardExp    Int       @default(0) @map("reward_exp")
+  rewardGold   Int       @default(0) @map("reward_gold")
+  status       String    @default("active") @map("status") // active, completed, claimed
+  questDate    DateTime  @map("quest_date") // Ngày của quest
+  completedAt  DateTime? @map("completed_at")
+  claimedAt    DateTime? @map("claimed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questDate, questType])
+  @@index([userId, questDate])
+  @@index([status])
+  @@map("daily_quests")
+}
+
+model ReviewSession {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @map("user_id")
+  startedAt      DateTime  @default(now()) @map("started_at")
+  completedAt    DateTime? @map("completed_at")
+  cardsReviewed  Int       @default(0) @map("cards_reviewed")
+  correctCount   Int       @default(0) @map("correct_count")
+  incorrectCount Int       @default(0) @map("incorrect_count")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+  @@map("review_sessions")
+}
+
+model StudyReminder {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  time       String // HH:mm format
+  daysOfWeek String   @map("days_of_week") // "1,2,3,4,5" (Mon-Fri)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("study_reminders")
+}
+
+model VocabCollection {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  name        String
+  description String?
+  isPublic    Boolean  @default(false) @map("is_public")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user  User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items VocabCollectionItem[]
+
+  @@index([userId])
+  @@index([isPublic])
+  @@map("vocab_collections")
+}
+
+model VocabCollectionItem {
+  id           Int      @id @default(autoincrement())
+  collectionId Int      @map("collection_id")
+  vocabCardId  Int      @map("vocab_card_id")
+  addedAt      DateTime @default(now()) @map("added_at")
+
+  collection VocabCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  vocabCard  VocabCard       @relation(fields: [vocabCardId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, vocabCardId])
+  @@index([collectionId])
+  @@map("vocab_collection_items")
+}
+
+model BattleEnvironment {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique // "Forest", "Ocean", "Volcano", "Mountain", "Neutral"
+  displayName String  @map("display_name") // Tên hiển thị
+  description String? // Mô tả môi trường
+  imageUrl    String? @map("image_url") // URL hình ảnh môi trường
+
+  // Element multipliers (1.0 = normal, 1.5 = buff, 0.5 = nerf)
+  fireMultiplier     Float @default(1.0) @map("fire_multiplier")
+  waterMultiplier    Float @default(1.0) @map("water_multiplier")
+  grassMultiplier    Float @default(1.0) @map("grass_multiplier")
+  electricMultiplier Float @default(1.0) @map("electric_multiplier")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  battles Battle[]
+
+  @@map("battle_environments")
+}
+
+model JLPTTest {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @map("user_id")
+  jlptLevel      String    @map("jlpt_level") // N5, N4, N3, N2, N1
+  status         String    @default("pending") // pending, in_progress, completed, expired
+  timeLimit      Int       @map("time_limit") // Time limit in minutes
+  questions      String // JSON array of questions
+  answers        String? // JSON object {questionId: answer}
+  score          Int? // Final score (0-100)
+  totalQuestions Int       @default(0) @map("total_questions")
+  correctAnswers Int       @default(0) @map("correct_answers")
+  passed         Boolean? // true if score >= passing score
+  startedAt      DateTime? @map("started_at")
+  completedAt    DateTime? @map("completed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([jlptLevel])
+  @@index([status])
+  @@index([createdAt])
+  @@map("jlpt_tests")
+}
+
+model VipPayment {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  plan          String // "monthly", "yearly", "lifetime"
+  amount        Int // Amount in cents (e.g., 999 = $9.99)
+  currency      String    @default("usd")
+  paymentMethod String    @map("payment_method") // "stripe", "mock", "admin"
+  paymentId     String?   @map("payment_id") // Stripe payment intent ID or transaction ID
+  status        String    @default("pending") // pending, completed, failed, refunded
+  vipExpiresAt  DateTime? @map("vip_expires_at") // When VIP expires (calculated)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("vip_payments")
+}
+
+// ==========================================
+// ACCOUNT LIMITS SYSTEM
+// ==========================================
+
+model AccountLimit {
+  id     Int @id @default(autoincrement())
+  userId Int @unique @map("user_id")
+
+  // Daily limits
+  dailyStudyLimit   Int @default(50) @map("daily_study_limit")
+  dailyBattleLimit  Int @default(5) @map("daily_battle_limit")
+  dailyGachaLimit   Int @default(1) @map("daily_gacha_limit")
+  dailyDungeonLimit Int @default(3) @map("daily_dungeon_limit")
+
+  // Current usage (reset daily)
+  dailyStudyUsed   Int @default(0) @map("daily_study_used")
+  dailyBattleUsed  Int @default(0) @map("daily_battle_used")
+  dailyGachaUsed   Int @default(0) @map("daily_gacha_used")
+  dailyDungeonUsed Int @default(0) @map("daily_dungeon_used")
+
+  // Unlock status
+  isUnlimited  Boolean   @default(false) @map("is_unlimited")
+  unlockedAt   DateTime? @map("unlocked_at")
+  unlockReason String?   @map("unlock_reason") // "vip", "streak_30"
+
+  lastResetDate DateTime @default(now()) @map("last_reset_date")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account_limits")
+}
+
+// ==========================================
+// BOT HUNTING SYSTEM (VIP ONLY)
+// ==========================================
+
+model BotHunt {
+  id Int @id @default(autoincrement())
+
+  // Bot info
+  name        String
+  nameVi      String? @map("name_vi")
+  description String?
+  difficulty  String // easy, medium, hard, nightmare, hell
+  element     String // Fire, Water, Grass, Electric
+  imageUrl    String? @map("image_url")
+
+  // Stats
+  baseHp      Int @map("base_hp")
+  baseAttack  Int @map("base_attack")
+  baseDefense Int @default(10) @map("base_defense")
+
+  // Requirements
+  minLevel       Int     @default(1) @map("min_level")
+  minCultivation Int     @default(1) @map("min_cultivation") // Cultivation level required
+  vipOnly        Boolean @default(true) @map("vip_only")
+
+  // Spawn settings
+  spawnChance     Float   @default(0.1) @map("spawn_chance") // 10%
+  cooldownMinutes Int     @default(60) @map("cooldown_minutes")
+  isActive        Boolean @default(true) @map("is_active")
+
+  // Rewards (JSON)
+  rewards String // JSON: {exp, gold, items[], japamon?, special}
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  sessions BotHuntSession[]
+
+  @@map("bot_hunts")
+}
+
+model BotHuntSession {
+  id        Int @id @default(autoincrement())
+  botHuntId Int @map("bot_hunt_id")
+  userId    Int @map("user_id")
+
+  // Session info
+  status      String    @default("in_progress") // in_progress, won, lost, fled
+  startedAt   DateTime  @default(now()) @map("started_at")
+  completedAt DateTime? @map("completed_at")
+
+  // Battle stats
+  playerHp    Int @map("player_hp")
+  botHp       Int @map("bot_hp")
+  turnsUsed   Int @default(0) @map("turns_used")
+  damageDealt Int @default(0) @map("damage_dealt")
+  damageTaken Int @default(0) @map("damage_taken")
+
+  // Rewards received (JSON)
+  rewardsReceived String? @map("rewards_received")
+
+  botHunt BotHunt @relation(fields: [botHuntId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("bot_hunt_sessions")
+}
+
+// ==========================================
+// DUNGEON SYSTEM (PHÓ BẢN)
+// ==========================================
+
+model Dungeon {
+  id Int @id @default(autoincrement())
+
+  // Dungeon info
+  name          String
+  nameVi        String? @map("name_vi")
+  description   String?
+  descriptionVi String? @map("description_vi")
+  imageUrl      String? @map("image_url")
+
+  // Difficulty & Requirements
+  difficulty       String // normal, hard, nightmare, hell, mythic
+  minLevel         Int    @default(1) @map("min_level")
+  minCultivation   Int    @default(1) @map("min_cultivation")
+  recommendedPower Int    @default(100) @map("recommended_power")
+
+  // Dungeon settings
+  totalFloors Int @default(5) @map("total_floors")
+  energyCost  Int @default(20) @map("energy_cost")
+  timeLimit   Int @default(3600) @map("time_limit") // seconds
+
+  // Rewards (JSON)
+  floorRewards    String  @map("floor_rewards") // JSON: [{floor, rewards}]
+  clearRewards    String  @map("clear_rewards") // JSON: {exp, gold, items}
+  firstClearBonus String? @map("first_clear_bonus") // JSON
+
+  // Boss info
+  bossName     String? @map("boss_name")
+  bossImageUrl String? @map("boss_image_url")
+  bossStats    String? @map("boss_stats") // JSON: {hp, attack, defense, skills}
+
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  runs DungeonRun[]
+
+  @@map("dungeons")
+}
+
+model DungeonRun {
+  id        Int @id @default(autoincrement())
+  dungeonId Int @map("dungeon_id")
+  userId    Int @map("user_id")
+
+  // Run info
+  status       String    @default("in_progress") // in_progress, completed, failed, abandoned
+  currentFloor Int       @default(1) @map("current_floor")
+  startedAt    DateTime  @default(now()) @map("started_at")
+  completedAt  DateTime? @map("completed_at")
+
+  // Stats
+  totalDamageDealt  Int     @default(0) @map("total_damage_dealt")
+  totalDamageTaken  Int     @default(0) @map("total_damage_taken")
+  monstersKilled    Int     @default(0) @map("monsters_killed")
+  questionsAnswered Int     @default(0) @map("questions_answered")
+  correctAnswers    Int     @default(0) @map("correct_answers")
+  itemsFound        String? @map("items_found") // JSON array
+
+  // Rewards
+  rewardsReceived String? @map("rewards_received") // JSON
+  isFirstClear    Boolean @default(false) @map("is_first_clear")
+
+  dungeon Dungeon @relation(fields: [dungeonId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("dungeon_runs")
+}
+
+// ==========================================
+// CULTIVATION SYSTEM (TU LUYỆN)
+// ==========================================
+
+model CultivationRealm {
+  id Int @id @default(autoincrement())
+
+  // Realm info
+  name          String  @unique // Qi Refining, Foundation, Core Formation, etc.
+  nameVi        String  @map("name_vi") // Luyện Khí, Trúc Cơ, Kim Đan
+  nameEn        String  @map("name_en")
+  description   String?
+  descriptionVi String? @map("description_vi")
+
+  // Realm level (order)
+  level     Int @unique // 1, 2, 3, 4, 5...
+  subLevels Int @default(4) @map("sub_levels") // Sơ, Trung, Hậu kỳ, Đỉnh phong
+
+  // Requirements to enter this realm
+  requiredExp   Int @map("required_exp")
+  requiredLevel Int @map("required_level")
+  requiredCards Int @default(0) @map("required_cards") // Mastered vocab cards
+
+  // Bonuses when in this realm
+  expMultiplier  Float @default(1.0) @map("exp_multiplier")
+  goldMultiplier Float @default(1.0) @map("gold_multiplier")
+  energyBonus    Int   @default(0) @map("energy_bonus") // Extra max energy
+  attackBonus    Float @default(0) @map("attack_bonus") // % bonus
+  defenseBonus   Float @default(0) @map("defense_bonus") // % bonus
+
+  // Unlock features (JSON)
+  unlocksFeatures String? @map("unlocks_features") // JSON: ["bot_hunt", "dungeon_hard"]
+
+  imageUrl String? @map("image_url")
+  color    String? // Màu đại diện realm
+
+  // Tribulation settings for this realm
+  tribulationJlptLevel  String? @map("tribulation_jlpt_level") // Which JLPT level for tribulation
+  tribulationQuestions  Int     @default(20) @map("tribulation_questions") // Number of questions
+  tribulationPassScore  Int     @default(70) @map("tribulation_pass_score") // Score to pass
+  tribulationTimeLimit  Int     @default(30) @map("tribulation_time_limit") // Minutes
+  tribulationExpPenalty Float   @default(0.2) @map("tribulation_exp_penalty") // % exp lost on fail
+  lifespanDays          Int     @default(30) @map("lifespan_days") // Days to pass tribulation
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  userCultivations UserCultivation[]
+  techniques       CultivationTechnique[]
+  tribulationTests TribulationTest[]
+
+  @@map("cultivation_realms")
+}
+
+model UserCultivation {
+  id      Int @id @default(autoincrement())
+  userId  Int @unique @map("user_id")
+  realmId Int @map("realm_id")
+
+  // Current progress
+  subLevel            Int @default(1) @map("sub_level") // 1-4 (Sơ kỳ -> Đỉnh phong)
+  cultivationExp      Int @default(0) @map("cultivation_exp")
+  totalCultivationExp Int @default(0) @map("total_cultivation_exp")
+
+  // Breakthrough info
+  breakthroughAttempts Int       @default(0) @map("breakthrough_attempts")
+  lastBreakthrough     DateTime? @map("last_breakthrough")
+
+  // Active technique
+  activeTechniqueId Int? @map("active_technique_id")
+
+  // Stats from cultivation
+  powerLevel Int @default(100) @map("power_level") // Chiến lực
+
+  // ===== TRIBULATION (ĐỘ KIẾP) SYSTEM =====
+  // Tribulation status: none, pending, in_progress, passed, failed
+  tribulationStatus String @default("none") @map("tribulation_status")
+
+  // Lifespan/Deadline - Account locked if not passed by this date
+  lifespanDeadline DateTime? @map("lifespan_deadline") // Thọ nguyên
+
+  // Tribulation attempts and history
+  tribulationAttempts Int       @default(0) @map("tribulation_attempts")
+  lastTribulationAt   DateTime? @map("last_tribulation_at")
+  tribulationsFailed  Int       @default(0) @map("tribulations_failed")
+  tribulationsPassed  Int       @default(0) @map("tribulations_passed")
+
+  // Exp lost from failed tribulations
+  totalExpLost Int @default(0) @map("total_exp_lost")
+
+  // Account status
+  isAccountLocked Boolean   @default(false) @map("is_account_locked")
+  lockedAt        DateTime? @map("locked_at")
+  lockedReason    String?   @map("locked_reason")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  realm             CultivationRealm      @relation(fields: [realmId], references: [id])
+  activeTechnique   CultivationTechnique? @relation("ActiveTechnique", fields: [activeTechniqueId], references: [id])
+  learnedTechniques UserTechnique[]
+  tribulationTests  TribulationTest[]
+
+  @@map("user_cultivations")
+}
+
+// ==========================================
+// TRIBULATION TEST (ĐỘ KIẾP)
+// ==========================================
+
+model TribulationTest {
+  id Int @id @default(autoincrement())
+
+  userCultivationId Int @map("user_cultivation_id")
+  realmId           Int @map("realm_id") // Realm being tested for
+
+  // Test info
+  jlptLevel     String @map("jlpt_level") // N5, N4, N3, N2, N1
+  questionCount Int    @map("question_count")
+  passingScore  Int    @map("passing_score") // Score needed to pass (0-100)
+  timeLimit     Int    @map("time_limit") // Minutes
+
+  // Questions and answers (JSON)
+  questions String // JSON: [{id, type, question, options, correctAnswer}]
+  answers   String? // JSON: {questionId: answer}
+
+  // Results
+  status         String @default("in_progress") // in_progress, passed, failed, expired
+  score          Int? // Final score (0-100)
+  correctAnswers Int    @default(0) @map("correct_answers")
+
+  // Penalties applied on failure
+  expPenalty Int @default(0) @map("exp_penalty") // Exp lost
+
+  // Timing
+  startedAt   DateTime  @default(now()) @map("started_at")
+  completedAt DateTime? @map("completed_at")
+  expiresAt   DateTime  @map("expires_at") // Test expires at this time
+
+  userCultivation UserCultivation  @relation(fields: [userCultivationId], references: [id], onDelete: Cascade)
+  realm           CultivationRealm @relation(fields: [realmId], references: [id])
+
+  @@index([userCultivationId])
+  @@index([status])
+  @@map("tribulation_tests")
+}
+
+model CultivationTechnique {
+  id Int @id @default(autoincrement())
+
+  // Technique info
+  name          String
+  nameVi        String  @map("name_vi")
+  description   String?
+  descriptionVi String? @map("description_vi")
+
+  // Type
+  type    String // attack, defense, support, cultivation
+  element String? // Fire, Water, Grass, Electric, None
+  rarity  String  @default("common") // common, rare, epic, legendary, mythic
+
+  // Requirements
+  minRealmId    Int     @map("min_realm_id")
+  requiredItems String? @map("required_items") // JSON: [{itemId, quantity}]
+
+  // Stats
+  basePower        Int   @default(10) @map("base_power")
+  cultivationBonus Float @default(0) @map("cultivation_bonus") // % bonus to cultivation exp
+
+  // Effects (JSON)
+  effects String // JSON: [{type, value, duration}]
+
+  imageUrl String? @map("image_url")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  minRealm           CultivationRealm  @relation(fields: [minRealmId], references: [id])
+  userTechniques     UserTechnique[]
+  activeCultivations UserCultivation[] @relation("ActiveTechnique")
+
+  @@map("cultivation_techniques")
+}
+
+model UserTechnique {
+  id                Int @id @default(autoincrement())
+  userCultivationId Int @map("user_cultivation_id")
+  techniqueId       Int @map("technique_id")
+
+  // Progress
+  level    Int @default(1)
+  exp      Int @default(0)
+  maxLevel Int @default(10) @map("max_level")
+
+  // Mastery
+  masteryScore Int @default(0) @map("mastery_score") // 0-100
+  timesUsed    Int @default(0) @map("times_used")
+
+  learnedAt DateTime @default(now()) @map("learned_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  userCultivation UserCultivation      @relation(fields: [userCultivationId], references: [id], onDelete: Cascade)
+  technique       CultivationTechnique @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
+
+  @@unique([userCultivationId, techniqueId])
+  @@map("user_techniques")
+}
+
+// ==========================================
+// GACHA SYSTEM
+// ==========================================
+
+model GachaBanner {
+  id Int @id @default(autoincrement())
+
+  // Banner info
+  name        String
+  nameVi      String? @map("name_vi")
+  description String?
+  imageUrl    String? @map("image_url")
+
+  // Banner type
+  type String @default("standard") // standard, limited, event
+
+  // Rates (JSON)
+  rates String // JSON: {common: 0.7, rare: 0.2, epic: 0.08, legendary: 0.02}
+
+  // Items in pool (JSON)
+  itemPool String @map("item_pool") // JSON: [{id, type, rarity, rate}]
+
+  // Cost
+  singlePullCost Int    @default(100) @map("single_pull_cost") // Gold
+  tenPullCost    Int    @default(900) @map("ten_pull_cost") // Discount for 10
+  pullCurrency   String @default("gold") @map("pull_currency") // gold, premium_currency
+
+  // Pity system
+  pityCounter   Int @default(90) @map("pity_counter") // Guaranteed at X pulls
+  softPityStart Int @default(75) @map("soft_pity_start") // Increased rates
+
+  // Active period
+  isActive  Boolean   @default(true) @map("is_active")
+  startDate DateTime? @map("start_date")
+  endDate   DateTime? @map("end_date")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  pulls GachaPull[]
+
+  @@map("gacha_banners")
+}
+
+model GachaPull {
+  id       Int @id @default(autoincrement())
+  bannerId Int @map("banner_id")
+  userId   Int @map("user_id")
+
+  // Pull info
+  pullType String @map("pull_type") // single, ten
+  cost     Int
+  currency String
+
+  // Results (JSON)
+  results String // JSON: [{itemId, itemType, rarity, isNew}]
+
+  // Pity tracking
+  pityCount Int     @map("pity_count") // Current pity
+  wasPity   Boolean @default(false) @map("was_pity")
+
+  pulledAt DateTime @default(now()) @map("pulled_at")
+
+  banner GachaBanner @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("gacha_pulls")
+}
+
+// ==========================================
+// DAILY LOGIN BONUS
+// ==========================================
+
+model DailyLoginReward {
+  id Int @id @default(autoincrement())
+
+  day Int @unique // Day 1-30 (monthly cycle)
+
+  // Rewards (JSON)
+  rewards String // JSON: {gold, exp, items[], gacha_tickets, special}
+
+  // Special day flags
+  isMilestone Boolean @default(false) @map("is_milestone") // Day 7, 14, 21, 30
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("daily_login_rewards")
+}
+
+model UserDailyLogin {
+  id     Int @id @default(autoincrement())
+  userId Int @unique @map("user_id")
+
+  // Current month tracking
+  currentDay     Int      @default(1) @map("current_day")
+  monthStartDate DateTime @default(now()) @map("month_start_date")
+
+  // Login tracking
+  lastLoginDate   DateTime @default(now()) @map("last_login_date")
+  totalLogins     Int      @default(0) @map("total_logins")
+  consecutiveDays Int      @default(0) @map("consecutive_days")
+
+  // Claimed rewards (JSON)
+  claimedDays String @default("[]") @map("claimed_days") // JSON: [1, 2, 3, ...]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_daily_logins")
+}
+
+// ==========================================
+// COMBO SYSTEM
+// ==========================================
+
+model UserCombo {
+  id     Int @id @default(autoincrement())
+  userId Int @unique @map("user_id")
+
+  // Current combo
+  currentCombo Int @default(0) @map("current_combo")
+  highestCombo Int @default(0) @map("highest_combo")
+
+  // Session tracking
+  sessionStartedAt DateTime? @map("session_started_at")
+  lastCorrectAt    DateTime? @map("last_correct_at")
+
+  // Multiplier
+  currentMultiplier Float @default(1.0) @map("current_multiplier")
+
+  // Lifetime stats
+  totalCorrectStreak Int @default(0) @map("total_correct_streak")
+  comboBreaks        Int @default(0) @map("combo_breaks")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_combos")
+}
+
+// ==========================================
+// RANKING SYSTEM
+// ==========================================
+
+model Ranking {
+  id Int @id @default(autoincrement())
+
+  // Ranking info
+  type   String // overall, weekly, monthly, cultivation, battle
+  period String? // "2024-W01", "2024-01" for weekly/monthly
+
+  // User ranking data (JSON)
+  rankings String // JSON: [{userId, rank, score, change}]
+
+  // Calculated at
+  calculatedAt DateTime @default(now()) @map("calculated_at")
+
+  // Active period
+  startDate DateTime @map("start_date")
+  endDate   DateTime @map("end_date")
+
+  @@unique([type, period])
+  @@map("rankings")
+}
+
+model UserRanking {
+  id     Int @id @default(autoincrement())
+  userId Int @unique @map("user_id")
+
+  // Scores
+  overallScore     Int @default(0) @map("overall_score")
+  weeklyScore      Int @default(0) @map("weekly_score")
+  monthlyScore     Int @default(0) @map("monthly_score")
+  cultivationScore Int @default(0) @map("cultivation_score")
+  battleScore      Int @default(0) @map("battle_score")
+
+  // Ranks
+  overallRank Int? @map("overall_rank")
+  weeklyRank  Int? @map("weekly_rank")
+  monthlyRank Int? @map("monthly_rank")
+
+  // Titles earned (JSON)
+  titles String @default("[]") // JSON: ["Rookie", "Master", etc.]
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_rankings")
+}
+
+// ==========================================
+// STORY MODE
+// ==========================================
+
+model StoryChapter {
+  id Int @id @default(autoincrement())
+
+  // Chapter info
+  chapterNumber Int     @unique @map("chapter_number")
+  title         String
+  titleVi       String? @map("title_vi")
+  description   String?
+
+  // Content (JSON)
+  dialogues String // JSON: [{speaker, text, image, choices?}]
+
+  // Requirements
+  requiredLevel   Int  @default(1) @map("required_level")
+  requiredChapter Int? @map("required_chapter") // Previous chapter
+  requiredCards   Int  @default(0) @map("required_cards")
+
+  // Rewards (JSON)
+  rewards String // JSON: {exp, gold, items[], japamon?}
+
+  // Vocab integration
+  vocabTopic    String? @map("vocab_topic") // Related vocab topic
+  vocabRequired Int     @default(0) @map("vocab_required")
+
+  imageUrl String? @map("image_url")
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  progress UserStoryProgress[]
+
+  @@map("story_chapters")
+}
+
+model UserStoryProgress {
+  id        Int @id @default(autoincrement())
+  userId    Int @map("user_id")
+  chapterId Int @map("chapter_id")
+
+  // Progress
+  status          String @default("locked") // locked, unlocked, in_progress, completed
+  currentDialogue Int    @default(0) @map("current_dialogue")
+
+  // Choices made (JSON)
+  choices String @default("[]") // JSON: [{dialogueId, choice}]
+
+  // Completion
+  completedAt     DateTime? @map("completed_at")
+  rewardsReceived String?   @map("rewards_received") // JSON
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter StoryChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId])
+  @@index([userId])
+  @@map("user_story_progress")
+}
+
+// ==========================================
+// TOURNAMENT SYSTEM
+// ==========================================
+
+model Tournament {
+  id Int @id @default(autoincrement())
+
+  // Tournament info
+  name        String
+  nameVi      String? @map("name_vi")
+  description String?
+
+  // Type & Format
+  type            String // weekly, monthly, special
+  format          String @default("single_elimination") // single_elimination, swiss, round_robin
+  maxParticipants Int    @default(64) @map("max_participants")
+
+  // Requirements
+  minLevel       Int     @default(1) @map("min_level")
+  minCultivation Int     @default(1) @map("min_cultivation")
+  entryFee       Int     @default(0) @map("entry_fee") // Gold
+  vipFreeEntry   Boolean @default(true) @map("vip_free_entry")
+
+  // Schedule
+  registrationStart DateTime  @map("registration_start")
+  registrationEnd   DateTime  @map("registration_end")
+  tournamentStart   DateTime  @map("tournament_start")
+  tournamentEnd     DateTime? @map("tournament_end")
+
+  // Status
+  status String @default("upcoming") // upcoming, registration, in_progress, completed
+
+  // Prizes (JSON)
+  prizes String // JSON: [{rank, rewards}]
+
+  // Bracket (JSON)
+  bracket String? // JSON: tournament bracket structure
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  participants TournamentParticipant[]
+  matches      TournamentMatch[]
+
+  @@map("tournaments")
+}
+
+model TournamentParticipant {
+  id           Int @id @default(autoincrement())
+  tournamentId Int @map("tournament_id")
+  userId       Int @map("user_id")
+
+  // Registration
+  registeredAt DateTime @default(now()) @map("registered_at")
+  seed         Int? // Tournament seed/ranking
+
+  // Progress
+  status       String @default("active") // active, eliminated, winner
+  currentRound Int    @default(1) @map("current_round")
+  wins         Int    @default(0)
+  losses       Int    @default(0)
+
+  // Final result
+  finalRank      Int?    @map("final_rank")
+  prizesReceived String? @map("prizes_received") // JSON
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tournamentId, userId])
+  @@index([tournamentId])
+  @@map("tournament_participants")
+}
+
+model TournamentMatch {
+  id           Int @id @default(autoincrement())
+  tournamentId Int @map("tournament_id")
+
+  // Match info
+  round       Int
+  matchNumber Int @map("match_number")
+
+  // Players
+  player1Id Int? @map("player1_id")
+  player2Id Int? @map("player2_id")
+
+  // Result
+  winnerId     Int? @map("winner_id")
+  player1Score Int? @map("player1_score")
+  player2Score Int? @map("player2_score")
+
+  // Status
+  status      String    @default("pending") // pending, in_progress, completed, bye
+  scheduledAt DateTime? @map("scheduled_at")
+  completedAt DateTime? @map("completed_at")
+
+  // Battle reference
+  battleId Int? @map("battle_id")
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+
+  @@map("tournament_matches")
+}
+
+// ==========================================
+// REFERRAL SYSTEM
+// ==========================================
+
+model Referral {
+  id         Int @id @default(autoincrement())
+  referrerId Int @map("referrer_id") // User who referred
+  refereeId  Int @unique @map("referee_id") // User who was referred
+
+  // Referral code used
+  codeUsed String @map("code_used")
+
+  // Status tracking
+  status String @default("pending") // pending, registered, activated, rewarded
+
+  // Milestones
+  registeredAt  DateTime  @default(now()) @map("registered_at")
+  firstStudyAt  DateTime? @map("first_study_at")
+  tenCardsAt    DateTime? @map("ten_cards_at")
+  vipPurchaseAt DateTime? @map("vip_purchase_at")
+
+  // Rewards given (JSON)
+  referrerRewards String? @map("referrer_rewards")
+  refereeRewards  String? @map("referee_rewards")
+
+  referrer User @relation("ReferrerReferrals", fields: [referrerId], references: [id], onDelete: Cascade)
+  referee  User @relation("RefereeReferrals", fields: [refereeId], references: [id], onDelete: Cascade)
+
+  @@map("referrals")
+}
+
+model UserReferralCode {
+  id     Int @id @default(autoincrement())
+  userId Int @unique @map("user_id")
+
+  code       String @unique
+  usageCount Int    @default(0) @map("usage_count")
+  maxUsage   Int    @default(100) @map("max_usage")
+
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_referral_codes")
+}
+
+// ==========================================
+// SEASONAL EVENTS
+// ==========================================
+
+model SeasonalEvent {
+  id Int @id @default(autoincrement())
+
+  // Event info
+  name        String
+  nameVi      String? @map("name_vi")
+  description String?
+  type        String // spring, summer, halloween, winter, special
+
+  // Event period
+  startDate DateTime @map("start_date")
+  endDate   DateTime @map("end_date")
+
+  // Event content (JSON)
+  quests          String? // JSON: [{id, name, requirements, rewards}]
+  specialItems    String? @map("special_items") // JSON: [{id, name, type}]
+  specialJapamons String? @map("special_japamons") // JSON: [{id, name}]
+
+  // Event shop
+  eventCurrency String? @map("event_currency") // Name of event currency
+  shopItems     String? @map("shop_items") // JSON: [{id, cost, item}]
+
+  // Banners
+  bannerUrl String? @map("banner_url")
+
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  progress UserEventProgress[]
+
+  @@map("seasonal_events")
+}
+
+model UserEventProgress {
+  id      Int @id @default(autoincrement())
+  eventId Int @map("event_id")
+  userId  Int @map("user_id")
+
+  // Event currency
+  eventCurrency Int @default(0) @map("event_currency")
+
+  // Quest progress (JSON)
+  questProgress   String @default("{}") @map("quest_progress")
+  completedQuests String @default("[]") @map("completed_quests") // JSON: [questId, ...]
+
+  // Purchases (JSON)
+  purchases String @default("[]") // JSON: [{itemId, quantity, cost}]
+
+  // Special unlocks (JSON)
+  specialUnlocks String @default("[]") @map("special_unlocks") // JSON: [itemId, ...]
+
+  event SeasonalEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@map("user_event_progress")
+}
+
+// ==========================================
+// MYSTERY BOX SYSTEM
+// ==========================================
+
+model MysteryBox {
+  id Int @id @default(autoincrement())
+
+  // Box info
+  name        String
+  nameVi      String? @map("name_vi")
+  description String?
+  rarity      String // common, rare, epic, legendary
+
+  // How to obtain
+  obtainMethod String @map("obtain_method") // quest, battle, event, purchase
+
+  // Contents (JSON with probabilities)
+  contents String // JSON: [{itemId, type, probability, quantity}]
+
+  // Guaranteed items (JSON)
+  guaranteedItems String? @map("guaranteed_items")
+
+  imageUrl String? @map("image_url")
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  userBoxes UserMysteryBox[]
+
+  @@map("mystery_boxes")
+}
+
+model UserMysteryBox {
+  id     Int @id @default(autoincrement())
+  boxId  Int @map("box_id")
+  userId Int @map("user_id")
+
+  // Quantity
+  quantity Int @default(1)
+
+  // Source
+  obtainedFrom String   @map("obtained_from") // quest_id, battle_id, event_id, etc.
+  obtainedAt   DateTime @default(now()) @map("obtained_at")
+
+  // Opened status
+  opened   Boolean   @default(false)
+  openedAt DateTime? @map("opened_at")
+  rewards  String? // JSON: items received
+
+  box  MysteryBox @relation(fields: [boxId], references: [id], onDelete: Cascade)
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_mystery_boxes")
+}
+
+// ==========================================
+// MINI-GAMES SYSTEM
+// ==========================================
+
+model MiniGame {
+  id Int @id @default(autoincrement())
+
+  // Game info
+  name        String
+  nameVi      String? @map("name_vi")
+  description String?
+  type        String // word_match, kanji_draw, speed_quiz, memory
+
+  // Settings (JSON)
+  settings String // JSON: {timeLimit, difficulty, etc.}
+
+  // Rewards (JSON)
+  rewards String // JSON: {exp, gold, items}
+
+  // Daily limit
+  dailyLimit Int @default(3) @map("daily_limit")
+  energyCost Int @default(5) @map("energy_cost")
+
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  sessions MiniGameSession[]
+
+  @@map("mini_games")
+}
+
+model MiniGameSession {
+  id     Int @id @default(autoincrement())
+  gameId Int @map("game_id")
+  userId Int @map("user_id")
+
+  // Session info
+  status String @default("in_progress") // in_progress, completed, failed
+  score  Int    @default(0)
+
+  // Game data (JSON)
+  gameData String? @map("game_data") // JSON: specific game state
+
+  // Timing
+  startedAt   DateTime  @default(now()) @map("started_at")
+  completedAt DateTime? @map("completed_at")
+  duration    Int? // seconds
+
+  // Rewards (JSON)
+  rewardsReceived String? @map("rewards_received")
+
+  game MiniGame @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("mini_game_sessions")
+}
+
+// ==========================================
+// ITEMS & INVENTORY SYSTEM
+// ==========================================
+
+model Item {
+  id Int @id @default(autoincrement())
+
+  // Item info
+  name        String
+  nameVi      String? @map("name_vi")
+  description String?
+  type        String // consumable, equipment, material, currency, special
+  rarity      String  @default("common")
+
+  // Effects (JSON)
+  effects String? // JSON: [{type, value, duration}]
+
+  // Stacking
+  maxStack Int @default(99) @map("max_stack")
+
+  // Trading
+  sellPrice Int     @default(0) @map("sell_price")
+  buyPrice  Int?    @map("buy_price")
+  tradeable Boolean @default(true)
+
+  imageUrl String? @map("image_url")
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  userItems UserItem[]
+
+  @@map("items")
+}
+
+model UserItem {
+  id     Int @id @default(autoincrement())
+  userId Int @map("user_id")
+  itemId Int @map("item_id")
+
+  quantity Int @default(1)
+
+  // Equipped (for equipment type)
+  isEquipped Boolean   @default(false) @map("is_equipped")
+  equippedAt DateTime? @map("equipped_at")
+
+  obtainedAt DateTime @default(now()) @map("obtained_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+  @@map("user_items")
+}
